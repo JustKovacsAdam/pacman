@@ -16,6 +16,9 @@ public class PlayerMovement : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        // Don't turn or read input while the game is paused, counting down or on a menu.
+        if (Time.timeScale == 0f) return;
+
         movement.x = Input.GetAxis("Horizontal");
         movement.y = Input.GetAxis("Vertical");
         movement.Normalize();

@@ -10,7 +10,12 @@ public class PlayerPickup : MonoBehaviour
     float counter = 0;
     bool scatterActive = false;
 
-
+    const float ScatterDuration = 5f;
+    // Ghosts start blinking this many seconds before they turn back to normal.
+    const float BlinkTime = 2f;
+    const float BlinkInterval = 0.2f;
+    static readonly Color ScaredColor = new Color(0, 0, 1);
+    static readonly Color BlinkColor = Color.white;
 
     // Start is called before the first frame update
     void Start()
@@ -27,10 +32,14 @@ public class PlayerPickup : MonoBehaviour
     {
         if (scatterActive)
         {
-            Debug.Log(counter + "|");
             if (counter > 0)
             {
                 counter -= Time.deltaTime;
+                if (counter > 0 && counter < BlinkTime)
+                {
+                    bool blinkOn = Mathf.FloorToInt(counter / BlinkInterval) % 2 == 0;
+                    SetScaredGhostColor(blinkOn ? BlinkColor : ScaredColor);
+                }
             }
             else
             {
@@ -59,9 +68,9 @@ public class PlayerPickup : MonoBehaviour
         for (int i = 0; i < ghostScripts.Length; i++)
         {
             ghostScripts[i].mode = Mode.SCATTER;
-            ghostSprites[i].color = new Color(0, 0, 255);
+            ghostSprites[i].color = ScaredColor;
         }
-        counter = 5;
+        counter = ScatterDuration;
         scatterActive = true;
         
     }
@@ -73,23 +82,30 @@ public class PlayerPickup : MonoBehaviour
             if (ghostScripts[i].mode == Mode.SCATTER)
             {
                 ghostScripts[i].mode = Mode.CHASE;
-                if (i == 0)
-                {
-                    ghostSprites[i].color = new Color(1, 0, 0);
-                }
-                else if (i == 1)
-                {
-                    ghostSprites[i].color = new Color(0, 1, 0.8431373f);
-                }
-                else if (i == 2)
-                {
-                    ghostSprites[i].color = new Color(1, 0.6078432f, 0.7843137f);
-                }
-                else
-                {
-                    ghostSprites[i].color = new Color(1, 0.6078432f, 0);
-                }
+                ghostSprites[i].color = ghostScripts[i].PickColor();
             }   
+        }
+    }
+
+    // Called after losing a life: cancel scared mode and give every ghost its normal color back.
+    public void ResetScatter()
+    {
+        scatterActive = false;
+        counter = 0;
+        for (int i = 0; i < ghostScripts.Length; i++)
+        {
+            ghostSprites[i].color = ghostScripts[i].PickColor();
+        }
+    }
+
+    void SetScaredGhostColor(Color color)
+    {
+        for (int i = 0; i < ghostScripts.Length; i++)
+        {
+            if (ghostScripts[i].mode == Mode.SCATTER)
+            {
+                ghostSprites[i].color = color;
+            }
         }
     }
 }

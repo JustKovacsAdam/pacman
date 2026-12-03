@@ -25,6 +25,8 @@ public class ResetGhosts : MonoBehaviour
 
     public void ResetLocation()
     {
+        // Cancel ghost spawns still waiting from the previous life.
+        StopAllCoroutines();
         for (int i = 0; i < ghostScripts.Length; i++)
         {
             ghostScripts[i].ResetDirection();    
@@ -53,6 +55,7 @@ public class ResetGhosts : MonoBehaviour
 
     public void Spawn()
     {
+        if (current >= ghostScripts.Length) return;
         ghostScripts[current].gameObject.transform.position = new Vector2(-0.2f, 1);
         ghostScripts[current].mode = Mode.CHASE;
         current++;

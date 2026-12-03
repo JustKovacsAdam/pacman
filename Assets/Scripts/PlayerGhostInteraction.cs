@@ -9,11 +9,10 @@ public class PlayerGhostInteraction : MonoBehaviour
     public GameObject ghosts;
     public Text score;
 
-    GhostMovement[] ghostScripts = new GhostMovement[4];
     GameObject[] sprites = new GameObject[3];
 
     int currentLife = 1;
-    bool invincible = false;
+    bool dying = false;
 
     // Start is called before the first frame update
     void Start()
@@ -21,22 +20,11 @@ public class PlayerGhostInteraction : MonoBehaviour
         sprites[0] = lives.transform.GetChild(0).gameObject;
         sprites[1] = lives.transform.GetChild(1).gameObject;
         sprites[2] = lives.transform.GetChild(2).gameObject;
-        for (int i = 0; i < ghosts.transform.childCount; i++)
-        {
-            Debug.Log(ghosts.transform.childCount + "|" + i);
-            ghostScripts[i] = gameObject.transform.GetChild(i).GetComponent<GhostMovement>();
-        }
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
     }
 
     public void OnTriggerEnter2D(Collider2D collision)
     {
-        if (collision.tag == "Hitbox" && !invincible)
+        if (collision.tag == "Hitbox" && !dying)
         {
             if (collision.gameObject.transform.parent.GetComponent<GhostMovement>().mode == Mode.SCATTER ||
                 collision.gameObject.transform.parent.GetComponent<GhostMovement>().mode == Mode.RETREAT)
@@ -56,24 +44,34 @@ public class PlayerGhostInteraction : MonoBehaviour
 
     public void LoseLife()
     {
+        // Several ghost hitboxes can touch the player in the same frame; only lose one life.
+        if (dying) return;
+        if (GameManager.Instance != null && !GameManager.Instance.IsPlaying) return;
+        dying = true;
 
-        if (currentLife == 1)
+        if (currentLife <= sprites.Length)
         {
-            sprites[2].SetActive(false);
-            currentLife++;
+            sprites[sprites.Length - currentLife].SetActive(false);
         }
-        else if (currentLife == 2)
+        currentLife++;
+        bool gameOver = currentLife > sprites.Length;
+
+        if (GameManager.Instance != null)
         {
-            sprites[1].SetActive(false);
-            currentLife++;
+            GameManager.Instance.OnLifeLost(gameOver);
         }
         else
         {
-            sprites[0].SetActive(false);
-            currentLife++;
-            Debug.Log("Game Over");
+            ResetPosition();
+            ghosts.GetComponent<ResetGhosts>().ResetLocation();
+            dying = false;
         }
-        ResetPosition();
+    }
+
+    // Called by the GameManager when play resumes after the countdown.
+    public void Revive()
+    {
+        dying = false;
     }
 
     public void EatGhost(GameObject ghost)
@@ -86,8 +84,12 @@ public class PlayerGhostInteraction : MonoBehaviour
 
     public void ResetPosition()
     {
-        invincible = true;
-        transform.position = new Vector2(-0.2f, -2.2f);
-        invincible = false;
+        Vector2 start = new Vector2(-0.2f, -2.2f);
+        Rigidbody2D body = GetComponent<Rigidbody2D>();
+        if (body != null)
+        {
+            body.position = start;
+        }
+        transform.position = start;
     }
 }

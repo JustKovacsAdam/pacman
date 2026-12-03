@@ -8,7 +8,7 @@ public class GhostMovement : MonoBehaviour
     
     public Rigidbody2D ghost;
     public GameObject player;
-    ResetGhosts reset;
+    PlayerGhostInteraction playerLife;
     
     
     BoxCollider2D [] hitboxes = new BoxCollider2D[4];
@@ -28,7 +28,7 @@ public class GhostMovement : MonoBehaviour
         hitboxes[1] = gameObject.transform.GetChild(3).GetComponent<BoxCollider2D>();
         hitboxes[2] = gameObject.transform.GetChild(4).GetComponent<BoxCollider2D>();
         hitboxes[3] = gameObject.transform.GetChild(5).GetComponent<BoxCollider2D>();
-        reset = gameObject.transform.parent.gameObject.GetComponent<ResetGhosts>();
+        playerLife = player.GetComponent<PlayerGhostInteraction>();
     }
 
     // Update is called once per frame
@@ -91,7 +91,6 @@ public class GhostMovement : MonoBehaviour
         {
             GameObject red = gameObject.transform.parent.GetChild(0).gameObject;
             Vector2 mirror = red.transform.position - player.transform.position;
-            Debug.Log(mirror);
             return mirror;
         }
         else if (gameObject.name == "Pink")
@@ -310,7 +309,7 @@ public class GhostMovement : MonoBehaviour
             (hitboxes[2].IsTouching(collision) && collision.tag == "Pacman") ||
             (hitboxes[3].IsTouching(collision) && collision.tag == "Pacman"))
             {
-                reset.ResetLocation();
+                playerLife.LoseLife();
             }
         }
     }

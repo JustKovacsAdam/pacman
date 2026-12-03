@@ -6,6 +6,7 @@ public class AllPelletsCollected : MonoBehaviour
 {
     // Start is called before the first frame update
     List <GameObject> pellets = new List<GameObject>();
+    bool completed = false;
 
     void Start()
     {
@@ -27,9 +28,10 @@ public class AllPelletsCollected : MonoBehaviour
                 count++;
             }
         }
-        if (count == 0)
+        if (count == 0 && !completed && GameManager.Instance != null && GameManager.Instance.IsPlaying)
         {
-            Debug.Log("Complete");
+            completed = true;
+            GameManager.Instance.OnAllPelletsCollected();
         }
     }
 }
